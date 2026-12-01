@@ -1,0 +1,2254 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Personal Investment Dashboard - contract didactic",
+    "version": "1.0.0",
+    "description": "Gurău Maxim. Rutele de business sunt stub-uri: după validare răspund 501. Nu există DB, autentificare reală sau benchmark."
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "Cod stabil"
+              },
+              "message": {
+                "type": "string",
+                "description": "Mesaj pentru utilizator"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Stock": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Simbol de cotare"
+          },
+          "name": {
+            "type": "string",
+            "description": "Numele emitentului"
+          },
+          "exchange": {
+            "type": "string",
+            "description": "Piață",
+            "enum": [
+              "NASDAQ",
+              "NYSE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "Moneda de cotare",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "instrumentType": {
+            "type": "string",
+            "description": "Tip acceptat",
+            "enum": [
+              "common_stock"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stockId",
+          "symbol",
+          "name",
+          "exchange",
+          "currency",
+          "instrumentType",
+          "active"
+        ]
+      },
+      "Price": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          },
+          "price": {
+            "type": "string",
+            "description": "Sumă zecimală în moneda de cotare, fără conversie.",
+            "pattern": "^\\d+(\\.\\d{1,6})?$",
+            "nullable": true
+          },
+          "currency": {
+            "type": "string",
+            "description": "Monedă",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "providerTs": {
+            "type": "string",
+            "description": "Ora furnizorului; null dacă prețul lipsește.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "freshness": {
+            "type": "string",
+            "description": "Derivată la răspuns; nu reprezintă starea cache-ului.",
+            "enum": [
+              "accepted",
+              "delayed",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "stockId",
+          "price",
+          "currency",
+          "providerTs",
+          "freshness"
+        ]
+      },
+      "DailyBar": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Zi de tranzacționare în America/New_York",
+            "format": "date"
+          },
+          "open": {
+            "type": "string",
+            "description": "Sumă zecimală în moneda de cotare, fără conversie.",
+            "pattern": "^\\d+(\\.\\d{1,6})?$"
+          },
+          "high": {
+            "type": "string",
+            "description": "Sumă zecimală în moneda de cotare, fără conversie.",
+            "pattern": "^\\d+(\\.\\d{1,6})?$"
+          },
+          "low": {
+            "type": "string",
+            "description": "Sumă zecimală în moneda de cotare, fără conversie.",
+            "pattern": "^\\d+(\\.\\d{1,6})?$"
+          },
+          "close": {
+            "type": "string",
+            "description": "Sumă zecimală în moneda de cotare, fără conversie.",
+            "pattern": "^\\d+(\\.\\d{1,6})?$"
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "providerTs": {
+            "type": "string",
+            "description": "Marcajul sursei pentru ultima bară inclusă",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "date",
+          "open",
+          "high",
+          "low",
+          "close",
+          "volume",
+          "providerTs"
+        ]
+      },
+      "WatchlistItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          },
+          "addedAt": {
+            "type": "string",
+            "description": "Ora adăugării confirmate; controlată de server",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "stockId",
+          "addedAt"
+        ]
+      },
+      "AddWatchlistItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          }
+        },
+        "required": [
+          "stockId"
+        ]
+      },
+      "StockList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Stock"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextPage": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100,
+            "nullable": true
+          },
+          "catalogSyncedAt": {
+            "type": "string",
+            "description": "Ultima sincronizare completă acceptată",
+            "format": "date-time"
+          },
+          "freshness": {
+            "type": "string",
+            "description": "Derivată la răspuns; nu reprezintă starea cache-ului.",
+            "enum": [
+              "accepted",
+              "delayed",
+              "unavailable"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total",
+          "nextPage",
+          "catalogSyncedAt",
+          "freshness"
+        ]
+      },
+      "TrendingItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          },
+          "symbol": {
+            "type": "string",
+            "description": "Simbol de cotare"
+          },
+          "name": {
+            "type": "string",
+            "description": "Numele emitentului"
+          },
+          "exchange": {
+            "type": "string",
+            "description": "Piață",
+            "enum": [
+              "NASDAQ",
+              "NYSE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "Moneda de cotare",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "instrumentType": {
+            "type": "string",
+            "description": "Tip acceptat",
+            "enum": [
+              "common_stock"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "volume": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "stockId",
+          "symbol",
+          "name",
+          "exchange",
+          "currency",
+          "instrumentType",
+          "active",
+          "rank",
+          "volume"
+        ]
+      },
+      "TrendingList": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/TrendingItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextPage": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100,
+            "nullable": true
+          },
+          "asOf": {
+            "type": "string",
+            "description": "Ultima zi completă de tranzacționare",
+            "format": "date"
+          },
+          "computedAt": {
+            "type": "string",
+            "description": "Ora construirii clasamentului",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total",
+          "nextPage",
+          "asOf",
+          "computedAt"
+        ]
+      },
+      "History": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockId": {
+            "type": "string",
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol.",
+            "pattern": "^stk_[a-z0-9]{1,32}$",
+            "example": "stk_aapl"
+          },
+          "interval": {
+            "type": "string",
+            "description": "Agregare zilnică",
+            "enum": [
+              "1d"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "description": "Monedă"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/DailyBar"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextPage": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100,
+            "nullable": true
+          }
+        },
+        "required": [
+          "stockId",
+          "interval",
+          "currency",
+          "items",
+          "page",
+          "size",
+          "total",
+          "nextPage"
+        ]
+      },
+      "Watchlist": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "watchlistId": {
+            "type": "string",
+            "description": "Identitatea listei private"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/WatchlistItem"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextPage": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100,
+            "nullable": true
+          }
+        },
+        "required": [
+          "watchlistId",
+          "items",
+          "page",
+          "size",
+          "total",
+          "nextPage"
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/v1/stocks": {
+      "get": {
+        "operationId": "listStocks",
+        "summary": "Overview, filtrare și căutare publică",
+        "tags": [
+          "Date de piață"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Opțional; trim, lowercase, căutare după nume sau simbol"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NASDAQ",
+                "NYSE"
+              ]
+            },
+            "in": "query",
+            "name": "exchange",
+            "required": false,
+            "description": "Filtru piață"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "common_stock"
+              ],
+              "default": "common_stock"
+            },
+            "in": "query",
+            "name": "instrumentType",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "boolean",
+              "default": true
+            },
+            "in": "query",
+            "name": "active",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "symbol_asc"
+              ],
+              "default": "symbol_asc"
+            },
+            "in": "query",
+            "name": "sort",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            },
+            "in": "query",
+            "name": "size",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockList"
+                },
+                "examples": {
+                  "filtered": {
+                    "value": {
+                      "items": [
+                        {
+                          "stockId": "stk_aapl",
+                          "symbol": "AAPL",
+                          "name": "Apple Inc.",
+                          "exchange": "NASDAQ",
+                          "currency": "USD",
+                          "instrumentType": "common_stock",
+                          "active": true
+                        }
+                      ],
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextPage": null,
+                      "catalogSyncedAt": "2026-12-01T12:00:00Z",
+                      "freshness": "accepted"
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "items": [],
+                      "page": 1,
+                      "size": 20,
+                      "total": 0,
+                      "nextPage": null,
+                      "catalogSyncedAt": "2026-12-01T12:00:00Z",
+                      "freshness": "accepted"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/trending": {
+      "get": {
+        "operationId": "listTrending",
+        "summary": "Clasament după volumul ultimei zile complete",
+        "tags": [
+          "Date de piață"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            },
+            "in": "query",
+            "name": "size",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingList"
+                },
+                "examples": {
+                  "ranked": {
+                    "value": {
+                      "items": [
+                        {
+                          "stockId": "stk_aapl",
+                          "symbol": "AAPL",
+                          "name": "Apple Inc.",
+                          "exchange": "NASDAQ",
+                          "currency": "USD",
+                          "instrumentType": "common_stock",
+                          "active": true,
+                          "rank": 1,
+                          "volume": 148250
+                        }
+                      ],
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextPage": null,
+                      "asOf": "2026-11-30",
+                      "computedAt": "2026-12-01T12:00:00Z"
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "items": [],
+                      "page": 1,
+                      "size": 20,
+                      "total": 0,
+                      "nextPage": null,
+                      "asOf": "2026-11-30",
+                      "computedAt": "2026-12-01T12:00:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{stockId}": {
+      "get": {
+        "operationId": "getStock",
+        "summary": "Detalii ale instrumentului",
+        "tags": [
+          "Date de piață"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^stk_[a-z0-9]{1,32}$"
+            },
+            "example": "stk_aapl",
+            "in": "path",
+            "name": "stockId",
+            "required": true,
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stock"
+                },
+                "examples": {
+                  "stock": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "symbol": "AAPL",
+                      "name": "Apple Inc.",
+                      "exchange": "NASDAQ",
+                      "currency": "USD",
+                      "instrumentType": "common_stock",
+                      "active": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 404",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{stockId}/price": {
+      "get": {
+        "operationId": "getPrice",
+        "summary": "Ultimul preț acceptat și actualitatea sa",
+        "tags": [
+          "Date de piață"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^stk_[a-z0-9]{1,32}$"
+            },
+            "example": "stk_aapl",
+            "in": "path",
+            "name": "stockId",
+            "required": true,
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Price"
+                },
+                "examples": {
+                  "accepted": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "price": "220.15",
+                      "currency": "USD",
+                      "providerTs": "2026-12-01T14:15:00Z",
+                      "freshness": "accepted"
+                    }
+                  },
+                  "delayed": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "price": "220.15",
+                      "currency": "USD",
+                      "providerTs": "2026-12-01T14:10:00Z",
+                      "freshness": "delayed"
+                    }
+                  },
+                  "unavailable": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "price": null,
+                      "currency": "USD",
+                      "providerTs": "2026-12-01T13:00:00Z",
+                      "freshness": "unavailable"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 404",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stocks/{stockId}/history": {
+      "get": {
+        "operationId": "getHistory",
+        "summary": "Istoric zilnic derivat din barele de 15 minute",
+        "tags": [
+          "Date de piață"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "description": "Inclusiv, maximum 366 zile până la to"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "description": "Inclusiv, nu în viitor"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1d"
+              ],
+              "default": "1d"
+            },
+            "in": "query",
+            "name": "interval",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            },
+            "in": "query",
+            "name": "size",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^stk_[a-z0-9]{1,32}$"
+            },
+            "example": "stk_aapl",
+            "in": "path",
+            "name": "stockId",
+            "required": true,
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/History"
+                },
+                "examples": {
+                  "daily": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "interval": "1d",
+                      "currency": "USD",
+                      "items": [
+                        {
+                          "date": "2026-11-30",
+                          "open": "219.80",
+                          "high": "220.40",
+                          "low": "219.75",
+                          "close": "220.15",
+                          "volume": 148250,
+                          "providerTs": "2026-11-30T21:00:00Z"
+                        }
+                      ],
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextPage": null
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "interval": "1d",
+                      "currency": "USD",
+                      "items": [],
+                      "page": 1,
+                      "size": 20,
+                      "total": 0,
+                      "nextPage": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 404",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/watchlist": {
+      "get": {
+        "operationId": "getWatchlist",
+        "summary": "Lista privată a identității autentificate",
+        "tags": [
+          "Watchlist privat"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 1
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 20
+            },
+            "in": "query",
+            "name": "size",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rezultat disponibil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Watchlist"
+                },
+                "examples": {
+                  "list": {
+                    "value": {
+                      "watchlistId": "wl_demo",
+                      "items": [
+                        {
+                          "stockId": "stk_aapl",
+                          "addedAt": "2026-12-01T14:30:00Z"
+                        }
+                      ],
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextPage": null
+                    }
+                  },
+                  "empty": {
+                    "value": {
+                      "watchlistId": "wl_demo",
+                      "items": [],
+                      "page": 1,
+                      "size": 20,
+                      "total": 0,
+                      "nextPage": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/watchlist/items": {
+      "post": {
+        "operationId": "addWatchlistItem",
+        "summary": "Adaugă un instrument activ; repetarea nu creează duplicate",
+        "tags": [
+          "Watchlist privat"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddWatchlistItem"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Elementul exista deja; addedAt nu se schimbă",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItem"
+                },
+                "examples": {
+                  "alreadyPresent": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "addedAt": "2026-12-01T14:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Rezultat disponibil",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "/v1/me/watchlist/items/stk_aapl"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistItem"
+                },
+                "examples": {
+                  "created": {
+                    "value": {
+                      "stockId": "stk_aapl",
+                      "addedAt": "2026-12-01T14:30:00Z"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404: not_found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 404",
+                    "value": {
+                      "error": {
+                        "code": "not_found",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409: stock_inactive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 409",
+                    "value": {
+                      "error": {
+                        "code": "stock_inactive",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/watchlist/items/{stockId}": {
+      "delete": {
+        "operationId": "removeWatchlistItem",
+        "summary": "Elimină numai din lista proprie; absent înseamnă tot succes",
+        "tags": [
+          "Watchlist privat"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^stk_[a-z0-9]{1,32}$"
+            },
+            "example": "stk_aapl",
+            "in": "path",
+            "name": "stockId",
+            "required": true,
+            "description": "Identitate stabilă a instrumentului, distinctă de simbol."
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Fără corp; element eliminat sau deja absent"
+          },
+          "400": {
+            "description": "400: invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 400",
+                    "value": {
+                      "error": {
+                        "code": "invalid_request",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401: authentication_required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 401",
+                    "value": {
+                      "error": {
+                        "code": "authentication_required",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429: rate_limited",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 429",
+                    "value": {
+                      "error": {
+                        "code": "rate_limited",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "501: not_implemented",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 501",
+                    "value": {
+                      "error": {
+                        "code": "not_implemented",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "503: service_unavailable",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "Secunde până la reîncercare"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "error": {
+                    "summary": "Eroare 503",
+                    "value": {
+                      "error": {
+                        "code": "service_unavailable",
+                        "message": "Operația nu poate fi finalizată."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.dashboard.example"
+    }
+  ]
+}

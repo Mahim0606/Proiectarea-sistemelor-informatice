@@ -1,0 +1,22 @@
+{
+  "name": "dashboard-lab5-contract",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "test": "node --test contract.test.mjs",
+    "start": "node server.mjs"
+  },
+  "engines": {"node": ">=20"},
+  "dependencies": {
+    "fastify": "^5.0.0",
+    "@fastify/swagger": "^9.0.0",
+    "@fastify/swagger-ui": "^5.0.0"
+  },
+  "devDependencies": {
+    "ajv": "^8.0.0",
+    "ajv-formats": "^3.0.0",
+    "@apidevtools/swagger-parser": "^12.0.0"
+  }
+}
