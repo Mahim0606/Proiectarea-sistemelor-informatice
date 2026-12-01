@@ -465,5 +465,3 @@ Pentru 600 RPS de preț, marja de 20% produce 720 RPS. Patru instanțe Dashboard
 - [Redis SET](https://redis.io/docs/latest/commands/set/)
 - [Redis TTL](https://redis.io/docs/latest/commands/ttl/)
 - [Persistență Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/)
-
-Documentele repository-urilor au fost consultate pe ramura main. Nu a fost modificat repository-ul profesorului.
